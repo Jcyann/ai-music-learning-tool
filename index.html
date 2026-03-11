@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Music Learning Tool | Old Time Musicians</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --wood-dark: #4a3728;
+            --wood-medium: #6b4f3a;
+            --wood-light: #8b6914;
+            --cream: #f5f0e6;
+            --cream-dark: #e8dfd0;
+            --green-forest: #2d5a3d;
+            --green-moss: #4a7c59;
+            --text-dark: #2c2416;
+            --text-light: #5c4d3a;
+            --accent: #c9a227;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Source Sans 3', sans-serif;
+            background: var(--cream);
+            color: var(--text-dark);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--wood-dark) 0%, var(--wood-medium) 100%);
+            padding: 1.5rem 2rem;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        header h1 {
+            font-family: 'Playfair Display', serif;
+            color: var(--cream);
+            font-size: 2rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        header p {
+            color: var(--cream-dark);
+            font-size: 0.95rem;
+            margin-top: 0.5rem;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            .container {
+                padding: 1rem;
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border: 1px solid var(--cream-dark);
+        }
+
+        .card h2 {
+            font-family: 'Playfair Display', serif;
+            color: var(--wood-dark);
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--accent);
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            font-weight: 500;
+            color: var(--text-dark);
+            margin-bottom: 0.4rem;
+            font-size: 0.9rem;
+        }
+
+        select, input, textarea {
+            width: 100%;
+            padding: 0.7rem;
+            border: 1px solid var(--cream-dark);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            background: var(--cream);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        select:focus, input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--wood-light);
+            box-shadow: 0 0 0 3px rgba(139, 105, 20, 0.1);
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .presets {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .preset-btn {
+            background: var(--green-moss);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.15s;
+        }
+
+        .preset-btn:hover {
+            background: var(--green-forest);
+            transform: translateY(-1px);
+        }
+
+        .primary-btn {
+            background: linear-gradient(135deg, var(--wood-medium) 0%, var(--wood-dark) 100%);
+            color: white;
+            border: none;
+            padding: 0.9rem 2rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 1rem;
+            transition: transform 0.15s, box-shadow 0.2s;
+        }
+
+        .primary-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(74, 55, 40, 0.3);
+        }
+
+        .output-area {
+            background: var(--cream);
+            border-radius: 8px;
+            padding: 1rem;
+            min-height: 200px;
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid var(--cream-dark);
+        }
+
+        .output-area h3 {
+            font-family: 'Playfair Display', serif;
+            color: var(--wood-dark);
+            font-size: 1.1rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .output-area ul {
+            padding-left: 1.25rem;
+        }
+
+        .output-area li {
+            margin-bottom: 0.5rem;
+            color: var(--text-dark);
+        }
+
+        .output-placeholder {
+            color: var(--text-light);
+            font-style: italic;
+        }
+
+        /* Tune Recommender */
+        .tune-filters {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .tune-result {
+            background: white;
+            border-left: 4px solid var(--green-moss);
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .tune-result h4 {
+            color: var(--wood-dark);
+            font-size: 1rem;
+        }
+
+        .tune-result .meta {
+            font-size: 0.85rem;
+            color: var(--text-light);
+        }
+
+        /* Timer */
+        .timer-display {
+            font-family: 'Playfair Display', serif;
+            font-size: 4rem;
+            text-align: center;
+            color: var(--wood-dark);
+            margin: 1rem 0;
+        }
+
+        .timer-controls {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .timer-btn {
+            background: var(--wood-light);
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .timer-btn:hover {
+            background: var(--wood-dark);
+        }
+
+        .timer-btn.secondary {
+            background: var(--cream-dark);
+            color: var(--text-dark);
+        }
+
+        .timer-presets {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .timer-preset {
+            background: transparent;
+            border: 1px solid var(--wood-light);
+            color: var(--wood-dark);
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .timer-preset:hover, .timer-preset.active {
+            background: var(--wood-light);
+            color: white;
+        }
+
+        /* TuneVault CTA */
+        .ctas {
+            margin-top: 2rem;
+            text-align: center;
+        }
+
+        .cta-btn {
+            display: inline-block;
+            background: var(--green-forest);
+            color: white;
+            text-decoration: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 500;
+            margin: 0.5rem;
+            transition: background 0.2s, transform 0.15s;
+        }
+
+        .cta-btn:hover {
+            background: var(--green-moss);
+            transform: translateY(-2px);
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        footer a {
+            color: var(--wood-light);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🎻 Old Time Music Learning Tool</h1>
+        <p>AI-powered practice routines for fiddle, guitar, banjo & mandolin</p>
+    </header>
+
+    <div class="container">
+        <div class="grid">
+            <!-- Practice Routine Generator -->
+            <div class="card">
+                <h2>🎯 Practice Routine Generator</h2>
+                <div class="form-group">
+                    <label for="instrument">Instrument</label>
+                    <select id="instrument">
+                        <option value="fiddle">Fiddle</option>
+                        <option value="guitar">Guitar</option>
+                        <option value="banjo">Banjo (Clawhammer)</option>
+                        <option value="mandolin">Mandolin</option>
+                        <option value="dobro">Dobro</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="skill">Skill Level</label>
+                    <select id="skill">
+                        <option value="beginner">Beginner</option>
+                        <option value="intermediate">Intermediate</option>
+                        <option value="advanced">Advanced</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="time">Practice Time</label>
+                    <select id="time">
+                        <option value="15">15 minutes</option>
+                        <option value="30">30 minutes</option>
+                        <option value="45">45 minutes</option>
+                        <option value="60">60 minutes</option>
+                        <option value="90">90 minutes</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="goals">Goals (optional)</label>
+                    <textarea id="goals" placeholder="e.g., Learn a new tune, improve timing, work on bowing..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Quick Presets</label>
+                    <div class="presets">
+                        <button class="preset-btn" onclick="applyPreset('beginner')">Beginner Fiddle 30 Days</button>
+                        <button class="preset-btn" onclick="applyPreset('newtune')">Learn a New Tune</button>
+                        <button class="preset-btn" onclick="applyPreset('timing')">Improve Timing</button>
+                    </div>
+                </div>
+                <button class="primary-btn" onclick="generateRoutine()">Generate Practice Routine</button>
+            </div>
+
+            <!-- Generated Output -->
+            <div class="card">
+                <h2>📋 Your Practice Plan</h2>
+                <div class="output-area" id="output">
+                    <p class="output-placeholder">Fill in your details and click "Generate Practice Routine" to get a personalized plan...</p>
+                </div>
+            </div>
+
+            <!-- Tune Recommender -->
+            <div class="card">
+                <h2>🎵 Tune Recommender</h2>
+                <div class="tune-filters">
+                    <div class="form-group">
+                        <label for="tuneKey">Key</label>
+                        <select id="tuneKey">
+                            <option value="any">Any</option>
+                            <option value="G">G</option>
+                            <option value="D">D</option>
+                            <option value="A">A</option>
+                            <option value="C">C</option>
+                            <option value="Em">Em</option>
+                            <option value="Dm">Dm</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="tuneDifficulty">Difficulty</label>
+                        <select id="tuneDifficulty">
+                            <option value="any">Any</option>
+                            <option value="beginner">Beginner</option>
+                            <option value="intermediate">Intermediate</option>
+                            <option value="advanced">Advanced</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="primary-btn" onclick="getTuneRecommendations()">Find Tunes</button>
+                <div id="tuneResults" style="margin-top: 1rem;"></div>
+            </div>
+
+            <!-- Practice Timer -->
+            <div class="card">
+                <h2>⏱️ Practice Timer</h2>
+                <div class="timer-presets">
+                    <button class="timer-preset" onclick="setTimer(15)">15 min</button>
+                    <button class="timer-preset" onclick="setTimer(30)">30 min</button>
+                    <button class="timer-preset" onclick="setTimer(45)">45 min</button>
+                    <button class="timer-preset" onclick="setTimer(60)">60 min</button>
+                </div>
+                <div class="timer-display" id="timerDisplay">00:00</div>
+                <div class="timer-controls">
+                    <button class="timer-btn" onclick="startTimer()">Start</button>
+                    <button class="timer-btn secondary" onclick="pauseTimer()">Pause</button>
+                    <button class="timer-btn secondary" onclick="resetTimer()">Reset</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TuneVault CTAs -->
+        <div class="ctas">
+            <a href="https://tunevault.org" class="cta-btn" target="_blank">🎻 Visit TuneVault.org</a>
+            <a href="https://tunevault.org/lessons" class="cta-btn" target="_blank">📚 Book Lessons</a>
+            <a href="https://venmo.com/u/Jason-Chinchen" class="cta-btn" target="_blank">💛 Support on Venmo</a>
+        </div>
+    </div>
+
+    <footer>
+        <p>Built for old time musicians everywhere 🎶</p>
+    </footer>
+
+    <script>
+        // Tune database
+        const tunes = [
+            { name: "Old Joe Clark", key: "A", difficulty: "beginner", type: "fiddle/banjo" },
+            { name: "Cripple Creek", key: "G", difficulty: "beginner", type: "fiddle/banjo" },
+            { name: "Angeline the Baker", key: "D", difficulty: "beginner", type: "fiddle" },
+            { name: "June Apple", key: "A", difficulty: "beginner", type: "fiddle/banjo" },
+            { name: "Salt River", key: "D", difficulty: "intermediate", type: "fiddle" },
+            { name: "Grey Eagle", key: "G", difficulty: "intermediate", type: "fiddle" },
+            { name: "Kitchen Girl", key: "D", difficulty: "intermediate", type: "fiddle" },
+            { name: "Bonaparte's Retreat", key: "G", difficulty: "intermediate", type: "fiddle" },
+            { name: " Arkansas Traveler", key: "D", difficulty: "advanced", type: "fiddle" },
+            { name: "Launching (Le module)", key: "D", difficulty: "advanced", type: "fiddle" },
+            { name: "Cook's Creek", key: "G", difficulty: "intermediate", type: "fiddle" },
+            { name: "Twin Sisters", key: "D", difficulty: "beginner", type: "fiddle" },
+            { name: "Liberty", key: "D", difficulty: "intermediate", type: "fiddle" },
+            { name: "Tom Dooley", key: "G", difficulty: "beginner", type: "guitar/fiddle" },
+            { name: "Wildwood Flower", key: "C", difficulty: "beginner", type: "guitar/banjo" },
+            { name: "Black Mountain Rag", key: "G", difficulty: "advanced", type: "guitar" },
+            { name: "Pretty Saro", key: "Em", difficulty: "intermediate", type: "guitar" },
+            { name: "Man of Constant Sorrow", key: "Em", difficulty: "beginner", type: "guitar/mandolin" },
+            { name: "Cluck Old Hen", key: "A", difficulty: "intermediate", type: "banjo" },
+            { name: "Groundhog", key: "D", difficulty: "advanced", type: "banjo" }
+        ];
+
+        // Preset configurations
+        const presets = {
+            beginner: {
+                skill: "beginner",
+                goals: "Learn the fundamentals of old time fiddle in 30 days. Focus on basic technique, simple tunes, and good habits."
+            },
+            newtune: {
+                skill: "intermediate",
+                goals: "Learn a completely new tune from scratch. Focus on melody, timing, and expression."
+            },
+            timing: {
+                skill: "any",
+                goals: "Improve timing and rhythm. Work on playing steadily with a metronome and develop solid pulse."
+            }
+        };
+
+        function applyPreset(preset) {
+            const p = presets[preset];
+            document.getElementById('skill').value = p.skill;
+            document.getElementById('goals').value = p.goals;
+            document.getElementById('goals').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function generateRoutine() {
+            const instrument = document.getElementById('instrument').value;
+            const skill = document.getElementById('skill').value;
+            const time = parseInt(document.getElementById('time').value);
+            const goals = document.getElementById('goals').value;
+
+            // Build personalized routine
+            let routine = `<h3>Your ${time}-Minute ${capitalize(instrument)} Practice</h3>`;
+            routine += `<p><em>Level: ${capitalize(skill)}</em></p>`;
+            
+            // Warm up (10-15% of time)
+            const warmupTime = Math.round(time * 0.12);
+            routine += `<ul><li><strong>Warm-up (${warmupTime} min):</strong> `;
+            if (instrument === 'fiddle') {
+                routine += `Slow scales, open strings, simple bowing exercises`;
+            } else if (instrument === 'banjo') {
+                routine += `Thumb pump practice, simplefrailing exercises`;
+            } else {
+                routine += `Scale exercises, finger warm-ups`;
+            }
+            routine += `</li>`;
+
+            // Technical work (20-25% of time)
+            const techTime = Math.round(time * 0.22);
+            routine += `<li><strong>Technical Work (${techTime} min):</strong> `;
+            if (skill === 'beginner') {
+                routine += `Basic chord shapes, simple exercises`;
+            } else if (skill === 'intermediate') {
+                routine += `Scale patterns, arpeggios, speed exercises`;
+            } else {
+                routine += `Advanced techniques, ornaments, crosspicking`;
+            }
+            routine += `</li>`;
+
+            // Tune work (45-50% of time)
+            const tuneTime = Math.round(time * 0.48);
+            routine += `<li><strong>Learning Tunes (${tuneTime} min):</strong> `;
+            routine += `Work on 1-2 tunes. Focus on difficult passages.`;
+            routine += `</li>`;
+
+            // Songs/playthrough (15-20% of time)
+            const songTime = Math.round(time * 0.18);
+            routine += `<li><strong>Play Through (${songTime} min):</strong> `;
+            routine += `Play complete tunes from start to finish.`;
+            routine += `</li></ul>`;
+
+            // Add goal-specific advice
+            if (goals.toLowerCase().includes('timing') || goals.toLowerCase().includes('rhythm')) {
+                routine += `<p><strong>💡 Timing Focus:</strong> Use a metronome at 50% tempo. Start slow and only speed up when steady.</p>`;
+            }
+            if (goals.toLowerCase().includes('bowing')) {
+                routine += `<p><strong>💡 Bowing Focus:</strong> Pay attention to down-bow/up-bow accents. Practice separate-bow exercises.</p>`;
+            }
+
+            document.getElementById('output').innerHTML = routine;
+        }
+
+        function getTuneRecommendations() {
+            const keyFilter = document.getElementById('tuneKey').value;
+            const diffFilter = document.getElementById('tuneDifficulty').value;
+
+            let filtered = tunes.filter(tune => {
+                const keyMatch = keyFilter === 'any' || tune.key === keyFilter;
+                const diffMatch = diffFilter === 'any' || tune.difficulty === diffFilter;
+                return keyMatch && diffMatch;
+            });
+
+            // Shuffle and take up to 5
+            filtered = filtered.sort(() => Math.random() - 0.5).slice(0, 5);
+
+            if (filtered.length === 0) {
+                document.getElementById('tuneResults').innerHTML = '<p>No tunes match those filters. Try different options.</p>';
+                return;
+            }
+
+            let html = '';
+            filtered.forEach(tune => {
+                html += `<div class="tune-result">
+                    <h4>${tune.name}</h4>
+                    <div class="meta">Key: ${tune.key} • ${capitalize(tune.difficulty)} • ${tune.type}</div>
+                </div>`;
+            });
+
+            document.getElementById('tuneResults').innerHTML = html;
+        }
+
+        // Timer functionality
+        let timerInterval = null;
+        let timerSeconds = 0;
+        let timerRunning = false;
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(timerSeconds / 60);
+            const secs = timerSeconds % 60;
+            document.getElementById('timerDisplay').textContent = 
+                `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function setTimer(minutes) {
+            pauseTimer();
+            timerSeconds = minutes * 60;
+            updateTimerDisplay();
+            
+            // Update active state
+            document.querySelectorAll('.timer-preset').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.textContent.includes(minutes)) btn.classList.add('active');
+            });
+        }
+
+        function startTimer() {
+            if (timerSeconds === 0) {
+                setTimer(30);
+            }
+            if (!timerRunning) {
+                timerRunning = true;
+                timerInterval = setInterval(() => {
+                    if (timerSeconds > 0) {
+                        timerSeconds--;
+                        updateTimerDisplay();
+                    } else {
+                        pauseTimer();
+                        alert("Practice session complete! 🎉");
+                    }
+                }, 1000);
+            }
+        }
+
+        function pauseTimer() {
+            timerRunning = false;
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        function resetTimer() {
+            pauseTimer();
+            timerSeconds = 0;
+            updateTimerDisplay();
+            document.querySelectorAll('.timer-preset').forEach(btn => btn.classList.remove('active'));
+        }
+
+        function capitalize(str) {
+            return str.charAt(0).toUpperCase() + str.slice(1);
+        }
+
+        // Initialize
+        updateTimerDisplay();
+    </script>
+</body>
+</html>
